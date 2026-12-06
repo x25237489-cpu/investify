@@ -21,7 +21,7 @@ news. Hard requirements from the owner:
 - Repo is **public**: never publish personal data (watchlist/holdings go in repo secrets or the phone's
   local storage only). Never commit `.env`, `data/`, `_site/`.
 
-## 2. Current state (6 Dec 2026, commit 352a98e)
+## 2. Current state (6 Dec 2026, after UK news milestone)
 
 | Area | Status |
 |---|---|
@@ -30,17 +30,16 @@ news. Hard requirements from the owner:
 | Metrics: ROCE/ROE, Greenblatt ROC & EY, margins, cash conversion, PEG, Lynch ratio, Piotroski, Altman Z, momentum, drawdowns… | ✅ |
 | 8 lenses + Munger red flags, with checks and reasons (`investify/lenses.py`) | ✅ |
 | Static dashboard (`site/`): ranking list, lens chips, search, sector filter, stock detail sheet | ✅ |
-| Intraday quotes every 15 min in market hours (`investify/quotes.py`, `quotes.yml`) | ✅ code, ⏳ not yet run on GitHub |
-| Nightly rankings + Pages deploy (`rankings.yml`) | ✅ code, ⏳ not yet run on GitHub |
-| Tests (22, offline) + CI (`tests.yml`) | ✅ |
-| **GitHub Pages source = "GitHub Actions"** | ❌ **Owner must switch this in Settings → Pages** (site still shows old Jekyll README) |
-| News engine | ❌ next |
+| Intraday quotes every 15 min in market hours (`investify/quotes.py`, `quotes.yml`) | ✅ manual GitHub run succeeded |
+| Nightly rankings + Pages deploy (`rankings.yml`) | ✅ manual GitHub run succeeded; `uk.json` has 350 listings and 246 scored |
+| Tests (46, offline) + CI (`tests.yml`) | ✅ |
+| **GitHub Pages source = "GitHub Actions"** | ✅ verified via GitHub API |
+| News engine | ✅ public RNS/RSS feed, 30-day timeline, catalyst hook; alert delivery awaits owner setup |
 | Ireland, Nigeria, macro panel, market temperature, event-impact study | ❌ later |
 
-**Immediate task:** after Pages source is switched, run *Actions → Rankings + site → Run workflow*, then
-verify `https://x25237489-cpu.github.io/investify/data/uk.json` exists and the site loads. The main risk is
-Yahoo rate-limiting GitHub runner IPs — if the run fails the health check (`< 50%` scored), fix that first
-(see §7).
+**Immediate next tasks:** owner sets up ntfy on the phone and selects watchlist tickers so alerts can be
+tested. Then build M6 Ireland and M7 Nigeria: both market buttons remain disabled until their data and
+scoring pipelines are live. The UK site, `uk.json`, and `news-uk.json` are published on Pages.
 
 ## 3. Layout
 
@@ -52,10 +51,12 @@ investify/
   lenses.py              score_market(): 8 lenses, red_flags(), lynch_category(), LENSES specs
   pipeline.py            run_uk(): universe → download → metrics → lenses → _site/data/uk.json; health_ok()
   quotes.py              build_quotes(): 5-min intraday bars → _site/data/quotes-uk.json
+  news/                  public RNS/RSS ingestion, dedupe, linking, rules, rolling 30-day JSON
+  alerts/ntfy.py         optional phone alerts; HMAC sent IDs preserve watchlist privacy
   cli.py                 `investify run uk | quotes | site | snapshot-universe`
 site/                    index.html, app.js (vanilla JS, no build step), style.css — copied into _site/
 .github/workflows/       rankings.yml (nightly 05:30 UTC Tue–Sat + manual + on push), quotes.yml
-                         (*/15 07–16 UTC Mon–Fri), tests.yml
+                         (*/15 07–16 UTC Mon–Fri), news.yml (~10 min weekdays, hourly otherwise), tests.yml
 tests/                   helpers.py builds synthetic companies with hand-checkable numbers
 docs/investor-playbook.md
 ```
@@ -102,7 +103,7 @@ share `concurrency: group: pages`.
 9. Headless Edge screenshots (`--screenshot`) don't wait for iframes; use Playwright with
    `channel="msedge"` to check the site visually at 412 px.
 
-## 6. Next task: news engine (PLAN.md §7, milestone M4–M5)
+## 6. News engine specification (PLAN.md §7, milestone M4–M5)
 
 Goal: on every stock page a **news timeline** with "why it matters"; a **"Today's news"** view on the home
 page; **phone alerts** for important events on the owner's watchlist. All free, keyless, on GitHub.
@@ -113,6 +114,10 @@ page; **phone alerts** for important events on the owner's watchlist. All free, 
   per-company pages only when needed, generic User-Agent, respect robots/terms.
 - Media RSS: City AM, Reuters UK business (if available), BBC Business, Proactive, Sharecast, plus Google
   News RSS per company only for the watchlist (rate-limited — Google returns 429 to scripts quickly).
+
+**Current source availability:** public BBC Business and City AM RSS work. Reuters returns 401, Sharecast
+returns 403, and no confirmed public Proactive RSS feed was found; do not bypass their restrictions.
+Google News watchlist queries are private alert candidates and must never be published in Pages JSON.
 
 **Storage:** keep it simple and Pages-compatible: `_site/data/news-uk.json` holding the last ~30 days of
 events (rolling window), carried forward between runs by downloading the published file first (same
