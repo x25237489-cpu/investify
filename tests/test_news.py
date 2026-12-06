@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 
 import pytest
 
-from investify.alerts.ntfy import send_alerts
+from investify.alerts.ntfy import send_alerts, send_market_news, send_price_movers, send_rank_changes
 from investify.lenses import apply_news_catalyst
 from investify.news.classify_rules import classify
 from investify.news.dedupe import dedupe
@@ -143,3 +143,49 @@ def test_alert_is_watchlist_only_and_deduped_with_opaque_id():
     assert send_alerts(payload, {"GAMA.L"}, "private-topic", NOW, session) == 0
     assert len(session.calls) == 1
     assert payload["sent_ids"][0] != event["id"]
+
+
+def ranking(ticker, rank, name=None):
+    return {"ticker": ticker, "name": name or ticker,
+            "lenses": {"balanced": {"rank": rank, "score": 100 - rank}}}
+
+
+def test_market_news_and_morning_brief_are_deduped():
+    now = datetime(2026, 12, 7, 7, 35, tzinfo=timezone.utc)
+    event = {"id": "major", "tickers": ["GAMA.L"], "title": "Profit Warning",
+             "url": "https://example.com/major", "why": "Earnings below expectations.",
+             "published_at": now.isoformat(), "materiality": 5, "event_type": "profit warning"}
+    payload = {"events": [event, {**event, "id": "minor", "materiality": 2}], "sent_ids": []}
+    rankings = {"stocks": [ranking("GAMA.L", 1), ranking("VOD.L", 2)]}
+    session = FakeSession()
+    assert send_market_news(payload, rankings, "private-topic", now, session) == 2
+    assert send_market_news(payload, rankings, "private-topic", now, session) == 0
+    assert len(session.calls) == 2
+    assert all("private-topic" not in tag for tag in payload["sent_ids"])
+
+
+def test_rank_changes_only_when_new_stock_enters_top_ten():
+    old = {"stocks": [ranking(f"OLD{i}.L", i) for i in range(1, 11)]}
+    new = {"stocks": [ranking("NEW.L", 1)] + [ranking(f"OLD{i}.L", i + 1) for i in range(1, 10)]}
+    state = {"sent_ids": []}
+    session = FakeSession()
+    assert send_rank_changes(old, new, state, "private-topic", NOW, session) == 1
+    assert send_rank_changes(old, new, state, "private-topic", NOW, session) == 0
+    assert len(session.calls) == 1
+    assert "NEW.L" in session.calls[0][1]["data"].decode()
+
+
+def test_price_movers_require_fresh_today_quotes_and_send_once():
+    now = datetime(2026, 12, 7, 16, 40, tzinfo=timezone.utc)
+    rankings = {"stocks": [ranking(t, i) for i, t in enumerate(["A.L", "B.L", "C.L"], 1)]}
+    quotes = {"quotes": {
+        "A.L": {"change_pct": .06, "as_of": "2026-12-07T16:20:00+00:00"},
+        "B.L": {"change_pct": .08, "as_of": "2026-12-04T16:20:00+00:00"},
+        "C.L": {"change_pct": .02, "as_of": "2026-12-07T16:20:00+00:00"},
+    }}
+    state = {"sent_ids": []}
+    session = FakeSession()
+    assert send_price_movers(quotes, rankings, state, "private-topic", now, session) == 1
+    assert send_price_movers(quotes, rankings, state, "private-topic", now, session) == 0
+    assert "A.L" in session.calls[0][1]["data"].decode()
+    assert "B.L" not in session.calls[0][1]["data"].decode()

@@ -314,6 +314,8 @@ Score = number of tests passed (0–7), plus the valuation discount.
 
 **News catalyst:** the Balanced score reserves 10% for recent company news. For each linked event, the rule-based direction (−1/0/+1) is multiplied by materiality (1–5), confidence (0–1) and `exp(−age in days / 5)`; the stock's sum is ranked against its market peers. When there is no linked news, the catalyst is neutral. Templeton's "maximum pessimism" flag also requires 30-day news sentiment in the bottom 10% of stocks with enough linked news; sparse news is shown as missing, not guessed.
 
+**Phone alerts:** the weekday morning brief lists the current top five Balanced ranks. A new entrant to the Balanced top ten triggers one ranking-change digest per day. Significant linked news (materiality at least 4, or a profit warning/takeover) triggers a timely digest for any covered UK stock. After 16:30 London time, a fresh quote showing at least a 3% daily gain can enter one top-five price-mover digest per day. Price movement is shown as market activity, not treated as an investor-lens score or a buy signal.
+
 ### Market-wide tools
 | Tool | Built from | What it shows |
 |---|---|---|

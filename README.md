@@ -26,16 +26,16 @@ The rules come from [docs/investor-playbook.md](docs/investor-playbook.md); the 
 
 | Workflow | When | What |
 |---|---|---|
-| `Rankings + site` | 05:30 UTC Tue–Sat, on demand, and on code pushes | Download → score → publish to Pages. A bad run (e.g. data source blocked) fails and leaves the last good site up |
-| `Intraday quotes` | Every 15 min, Mon–Fri 07:00–16:59 UTC | Price, day change, day range, volume and intraday chart for every stock (~15–30 min behind the market) |
-| `UK news` | About every 10 min on weekdays; hourly otherwise | Public RNS and RSS headlines, 30-day timeline, optional private ntfy alerts |
+| `Rankings + site` | 05:30 UTC Tue–Sat, on demand, and on code pushes | Download → score → publish to Pages; alert when a stock enters the UK Balanced top ten. A bad run (e.g. data source blocked) fails and leaves the last good site up |
+| `Intraday quotes` | Every 15 min, Mon–Fri 07:00–16:59 UTC | Price, day change, day range, volume and intraday chart for every stock (~15–30 min behind the market); one late-day digest of the strongest gainers above 3% |
+| `UK news` | About every 10 min on weekdays; hourly otherwise | Public RNS and RSS headlines, 30-day timeline, significant news alerts, and a weekday morning top-five Balanced summary |
 | `Tests` | Every push | Offline unit tests |
 
 **Searching a company** shows: today's price and intraday chart, past-year chart, scores and checks under all 8 lenses, red flags, ~30 key ratios, a year-by-year financials table, full financial statements (TradingView widget), and a linked news timeline with the reason each item may matter. Companies outside the FTSE 350 can be looked up by LSE ticker (financials + external news links, no scores).
 
 News uses Investegate's official RNS listing plus the public BBC Business and City AM RSS feeds. Reuters and Sharecast feeds currently deny scripted access; Proactive does not expose a confirmed public RSS feed. The app does not bypass their restrictions. Headlines are classified by rules by default; `ANTHROPIC_API_KEY` is an optional secret and any API error falls back to the rules.
 
-To receive private phone alerts, subscribe in the ntfy app to a hard-to-guess topic and set two GitHub Actions repository secrets: `NTFY_TOPIC` (the topic name) and `WATCHLIST` (comma-separated Yahoo tickers such as `VOD.L,TSCO.L`). Without them, the public news feed works and alerts are skipped. The published file stores only keyed hashes of sent event IDs, so it does not reveal the watchlist.
+To receive private phone alerts, subscribe in the ntfy app to a hard-to-guess topic and set the GitHub Actions repository secret `NTFY_TOPIC` to that topic name. No fixed watchlist is needed: alerts follow the current UK rankings, significant company news (materiality 4–5 or profit warning/takeover), and fresh daily price gainers. The morning summary runs at 07:30 London time on weekdays; the price summary runs after 16:30 London time when a fresh quote is available. If the secret is absent, alerts are skipped. Optional `WATCHLIST` still enables private company-specific Google News candidates. The published news file stores only keyed hashes of sent alert IDs.
 
 Run it by hand: **Actions → Rankings + site → Run workflow** (optionally limit to the first N stocks).
 

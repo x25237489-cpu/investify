@@ -63,6 +63,12 @@ jobs:
       - name: Apply latest news catalyst
         run: investify news-score --rankings _site/data/uk.json --news _site/data/news-uk.json
 
+      - name: Alert on new top-ten stocks
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.event.inputs.limit == '')
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: investify alerts rankings --previous previous-uk.json --rankings _site/data/uk.json --news _site/data/news-uk.json
+
       - name: Copy dashboard
         run: investify site --out _site
 

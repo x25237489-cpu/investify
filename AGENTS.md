@@ -34,12 +34,13 @@ news. Hard requirements from the owner:
 | Nightly rankings + Pages deploy (`rankings.yml`) | ✅ manual GitHub run succeeded; `uk.json` has 350 listings and 246 scored |
 | Tests (46, offline) + CI (`tests.yml`) | ✅ |
 | **GitHub Pages source = "GitHub Actions"** | ✅ verified via GitHub API |
-| News engine | ✅ public RNS/RSS feed, 30-day timeline, catalyst hook; alert delivery awaits owner setup |
+| News engine | ✅ public RNS/RSS feed, 30-day timeline, catalyst hook, ntfy phone delivery tested |
 | Ireland, Nigeria, macro panel, market temperature, event-impact study | ❌ later |
 
-**Immediate next tasks:** owner sets up ntfy on the phone and selects watchlist tickers so alerts can be
-tested. Then build M6 Ireland and M7 Nigeria: both market buttons remain disabled until their data and
-scoring pipelines are live. The UK site, `uk.json`, and `news-uk.json` are published on Pages.
+**Immediate next tasks:** ntfy is subscribed and a test alert reached the owner's phone. Dynamic UK
+alerts use top-ranked stocks, significant news, and daily gainers without a fixed watchlist. Verify
+the scheduled alerts after deployment, then build M6 Ireland and M7 Nigeria: both market buttons remain
+disabled until their data and scoring pipelines are live. The UK site and JSON files are published on Pages.
 
 ## 3. Layout
 
@@ -150,6 +151,13 @@ home page tab "Today's news" filterable by type/materiality; event badges on ran
 watchlist tickers in repo secret `WATCHLIST` (comma-separated). Send when an event hits the watchlist with
 materiality ≥ 3 or type in {profit warning, takeover}. Keep a sent-id list in the published JSON to avoid
 duplicates. Also a 07:30 UK morning brief. If secrets are absent, skip alerts silently.
+
+**Owner update (6 Dec 2026):** the owner chose dynamic alerts for both investor rankings and daily price
+moves, with significant news across the covered UK universe; a fixed watchlist is no longer required.
+`NTFY_TOPIC` alone enables them. The weekday 07:30 London brief lists the Balanced top five; a new
+entrant to the top ten triggers one ranking digest per day; fresh daily gainers of at least 3% trigger
+one late-day digest after 16:30 London. Materiality 4–5 news or profit warning/takeover triggers a timely
+news digest. Optional `WATCHLIST` still provides private company-specific Google News candidates.
 
 **Done when:** a real RNS appears on the site, tagged, within ~20 min of release; tests cover dedupe,
 linking and every classifier rule; a test alert reaches the owner's phone.

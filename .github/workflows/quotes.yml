@@ -40,6 +40,11 @@ jobs:
       - name: Download quotes
         run: investify quotes --rankings _site/data/uk.json --out _site/data/quotes-uk.json
 
+      - name: Alert on daily price movers
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: investify alerts prices --rankings _site/data/uk.json --quotes _site/data/quotes-uk.json --news _site/data/news-uk.json
+
       - name: Copy dashboard
         run: investify site --out _site
 

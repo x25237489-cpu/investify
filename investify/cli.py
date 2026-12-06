@@ -49,6 +49,13 @@ def main(argv: list[str] | None = None) -> int:
     ns.add_argument("--rankings", type=Path, default=ROOT / "_site" / "data" / "uk.json")
     ns.add_argument("--news", type=Path, default=ROOT / "_site" / "data" / "news-uk.json")
 
+    a = sub.add_parser("alerts", help="send dynamic UK ranking or price alerts")
+    a.add_argument("kind", choices=["rankings", "prices"])
+    a.add_argument("--rankings", type=Path, default=ROOT / "_site" / "data" / "uk.json")
+    a.add_argument("--previous", type=Path, default=ROOT / "previous-uk.json")
+    a.add_argument("--quotes", type=Path, default=ROOT / "_site" / "data" / "quotes-uk.json")
+    a.add_argument("--news", type=Path, default=ROOT / "_site" / "data" / "news-uk.json")
+
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -86,24 +93,53 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "news":
         from datetime import datetime, timezone
 
-        from .alerts.ntfy import send_alerts
+        from .alerts.ntfy import send_alerts, send_market_news
         from .news.pipeline import run_news, watchlist_events
 
         watchlist = {s.strip().upper() for s in os.getenv("WATCHLIST", "").split(",") if s.strip()}
         watchlist = {s if "." in s else s + ".L" for s in watchlist}
         payload = run_news(args.rankings, args.previous, args.out)
         topic = os.getenv("NTFY_TOPIC", "")
-        if topic and watchlist:
+        if topic:
             try:
-                private = watchlist_events(args.rankings, watchlist)
-                alert_payload = {"events": payload["events"] + private, "sent_ids": payload["sent_ids"]}
-                sent = send_alerts(alert_payload, watchlist, topic, datetime.now(timezone.utc))
-                payload["sent_ids"] = alert_payload["sent_ids"]
+                rankings = json.loads(args.rankings.read_text(encoding="utf-8"))
+                sent = send_market_news(payload, rankings, topic, datetime.now(timezone.utc))
+                if watchlist:
+                    private = watchlist_events(args.rankings, watchlist)
+                    alert_payload = {"events": private, "sent_ids": payload["sent_ids"]}
+                    sent += send_alerts(alert_payload, watchlist, topic, datetime.now(timezone.utc))
+                    payload["sent_ids"] = alert_payload["sent_ids"]
                 args.out.write_text(json.dumps(payload, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
                 print(f"alerts sent: {sent}")
             except Exception as exc:
                 logging.warning("phone alerts unavailable (%s)", type(exc).__name__)
         print(f"news events: {len(payload['events'])}")
+        return 0
+
+    if args.cmd == "alerts":
+        from datetime import datetime, timezone
+
+        from .alerts.ntfy import send_price_movers, send_rank_changes
+
+        topic = os.getenv("NTFY_TOPIC", "")
+        if not topic or not args.news.exists():
+            return 0
+        try:
+            state = json.loads(args.news.read_text(encoding="utf-8"))
+            rankings = json.loads(args.rankings.read_text(encoding="utf-8"))
+            now = datetime.now(timezone.utc)
+            if args.kind == "rankings":
+                if not args.previous.exists():
+                    return 0
+                previous = json.loads(args.previous.read_text(encoding="utf-8"))
+                count = send_rank_changes(previous, rankings, state, topic, now)
+            else:
+                quotes = json.loads(args.quotes.read_text(encoding="utf-8"))
+                count = send_price_movers(quotes, rankings, state, topic, now)
+            args.news.write_text(json.dumps(state, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+            print(f"alerts sent: {count}")
+        except Exception as exc:
+            logging.warning("phone alerts unavailable (%s)", type(exc).__name__)
         return 0
 
     if args.cmd == "news-score":
