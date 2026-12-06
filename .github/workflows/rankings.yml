@@ -1,0 +1,76 @@
+name: Rankings + site
+
+# Nightly: download data, score every stock, publish the dashboard to GitHub Pages.
+# On a push to main: republish the site with the last published data (fast, no download).
+on:
+  schedule:
+    - cron: "30 5 * * 2-6"   # 05:30 UTC Tue-Sat, after each UK trading day
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Only score the first N stocks (blank = all)"
+        required: false
+        default: ""
+  push:
+    branches: [main]
+    paths: ["site/**", "investify/**", ".github/workflows/rankings.yml"]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: pip install -e .
+
+      - name: Fetch last published data (fallback)
+        run: |
+          mkdir -p _site/data
+          curl -fsSL "https://x25237489-cpu.github.io/investify/data/uk.json" -o previous-uk.json || echo "no previous data yet"
+
+      - name: Build UK rankings
+        if: github.event_name != 'push'
+        run: |
+          LIMIT="${{ github.event.inputs.limit }}"
+          ARGS="--out _site/data"
+          if [ -n "$LIMIT" ]; then ARGS="$ARGS --limit $LIMIT"; fi
+          if [ -f previous-uk.json ]; then ARGS="$ARGS --previous previous-uk.json"; fi
+          investify run uk $ARGS
+
+      - name: Reuse last data (site-only update)
+        if: github.event_name == 'push'
+        run: |
+          if [ -f previous-uk.json ]; then cp previous-uk.json _site/data/uk.json; fi
+
+      - name: Copy dashboard
+        run: investify site --out _site
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "investify"
+version = "0.1.0"
+description = "Personal stock ranking for the UK, Ireland and Nigeria, built on the published methods of great investors."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "yfinance>=0.2.60",
+    "pandas>=2.2",
+    "numpy>=1.26",
+    "requests>=2.31",
+    "lxml>=5.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+investify = "investify.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["investify*"]
+
+[tool.setuptools.package-data]
+investify = ["universe/*.csv"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["live: hits real data sources (opt-in: pytest -m live)"]
+addopts = "-m 'not live'"

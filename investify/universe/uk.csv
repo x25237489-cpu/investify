@@ -1,0 +1,351 @@
+ticker,epic,name,index,index_sector
+III.L,III,3i,FTSE 100,Investment Banking and Brokerage Services
+ABDN.L,ABDN,Aberdeen Group,FTSE 100,Investment Banking and Brokerage Services
+ADM.L,ADM,Admiral Group,FTSE 100,Non-life Insurance
+AAF.L,AAF,Airtel Africa,FTSE 100,Telecommunications Service Providers
+ALW.L,ALW,Alliance Witan,FTSE 100,Closed End Investments
+AAL.L,AAL,Anglo American plc,FTSE 100,Industrial Metals and Mining
+ANTO.L,ANTO,Antofagasta plc,FTSE 100,Industrial Metals and Mining
+ABF.L,ABF,Associated British Foods,FTSE 100,Food Producers
+AZN.L,AZN,AstraZeneca,FTSE 100,"Pharmaceuticals, Biotechnology and Marijuana Producers"
+AUTO.L,AUTO,Autotrader Group,FTSE 100,Software and Computer Services
+AV.L,AV,Aviva,FTSE 100,Life Insurance
+BAB.L,BAB,Babcock International,FTSE 100,Aerospace and Defense
+BA.L,BA,BAE Systems,FTSE 100,Aerospace and Defense
+BBY.L,BBY,Balfour Beatty,FTSE 100,Construction and Materials
+BARC.L,BARC,Barclays,FTSE 100,Banks
+BTRW.L,BTRW,Barratt Redrow,FTSE 100,Household Goods and Home Construction
+BP.L,BP,BP,FTSE 100,Non-Renewable Energy
+BATS.L,BATS,British American Tobacco,FTSE 100,Tobacco
+BLND.L,BLND,British Land,FTSE 100,Real Estate Investment Trusts
+BT-A.L,BT.A,BT Group,FTSE 100,Telecommunications Service Providers
+BNZL.L,BNZL,Bunzl,FTSE 100,General Industrials
+BRBY.L,BRBY,Burberry Group,FTSE 100,Personal Goods
+CNA.L,CNA,Centrica,FTSE 100,"Gas, Water and Multi-utilities"
+CCEP.L,CCEP,Coca-Cola Europacific Partners,FTSE 100,Beverages
+CCH.L,CCH,Coca-Cola HBC,FTSE 100,Beverages
+CPG.L,CPG,Compass Group,FTSE 100,Consumer Services
+CCC.L,CCC,Computacenter,FTSE 100,Software and Computer Services
+CTEC.L,CTEC,Convatec,FTSE 100,Medical Equipment and Services
+CRDA.L,CRDA,Croda International,FTSE 100,Chemicals
+DCC.L,DCC,DCC Energy,FTSE 100,Industrial Support Services
+DGE.L,DGE,Diageo,FTSE 100,Beverages
+DPLM.L,DPLM,Diploma,FTSE 100,Industrial Support Services
+EZJ.L,EZJ,EasyJet,FTSE 100,Travel and Leisure
+EDV.L,EDV,Endeavour Mining,FTSE 100,Precious Metals and Mining
+EXPN.L,EXPN,Experian,FTSE 100,Industrial Support Services
+FCIT.L,FCIT,F & C Investment Trust,FTSE 100,Closed End Investments
+FRES.L,FRES,Fresnillo plc,FTSE 100,Precious Metals and Mining
+GAW.L,GAW,Games Workshop,FTSE 100,Leisure Goods
+GLEN.L,GLEN,Glencore,FTSE 100,Industrial Metals and Mining
+GSK.L,GSK,GSK plc,FTSE 100,"Pharmaceuticals, Biotechnology and Marijuana Producers"
+HLN.L,HLN,Haleon,FTSE 100,"Pharmaceuticals, Biotechnology and Marijuana Producers"
+HLMA.L,HLMA,Halma plc,FTSE 100,Electronic and Electrical Equipment
+HSX.L,HSX,Hiscox,FTSE 100,Non-life Insurance
+HWDN.L,HWDN,Howdens Joinery,FTSE 100,Retailers
+HSBA.L,HSBA,HSBC,FTSE 100,Banks
+ICG.L,ICG,ICG,FTSE 100,Investment Banking and Brokerage Services
+IGG.L,IGG,IG Group,FTSE 100,Investment Banking and Brokerage Services
+IHG.L,IHG,IHG Hotels & Resorts,FTSE 100,Travel and Leisure
+IMI.L,IMI,IMI,FTSE 100,Electronic and Electrical Equipment
+IMB.L,IMB,Imperial Brands,FTSE 100,Tobacco
+INF.L,INF,Informa,FTSE 100,Media
+IAG.L,IAG,International Airlines Group,FTSE 100,Travel and Leisure
+ITRK.L,ITRK,Intertek,FTSE 100,Industrial Support Services
+INVP.L,INVP,Investec,FTSE 100,Banks
+ITH.L,ITH,Ithaca Energy,FTSE 100,Non-Renewable Energy
+JD.L,JD,JD Sports,FTSE 100,Retailers
+BGEO.L,BGEO,Lion Finance Group,FTSE 100,Banks
+KGF.L,KGF,Kingfisher plc,FTSE 100,Retailers
+LAND.L,LAND,Land Securities,FTSE 100,Real Estate Investment Trusts
+LGEN.L,LGEN,Legal & General,FTSE 100,Life Insurance
+LLOY.L,LLOY,Lloyds Banking Group,FTSE 100,Banks
+LMP.L,LMP,LondonMetric Property,FTSE 100,Real Estate Investment Trusts
+LSEG.L,LSEG,London Stock Exchange Group,FTSE 100,Finance and Credit Services
+MNG.L,MNG,M&G,FTSE 100,Investment Banking and Brokerage Services
+MKS.L,MKS,Marks & Spencer,FTSE 100,"Personal Care, Drug and Grocery Stores"
+MRO.L,MRO,Melrose Industries,FTSE 100,Aerospace and Defense
+MTLN.L,MTLN,Metlen Energy & Metals,FTSE 100,"Gas, Water and Multi-utilities"
+NG.L,NG,National Grid plc,FTSE 100,"Gas, Water and Multi-utilities"
+NWG.L,NWG,NatWest Group,FTSE 100,Banks
+NXT.L,NXT,Next plc,FTSE 100,Retailers
+PSON.L,PSON,Pearson plc,FTSE 100,Media
+PSH.L,PSH,Pershing Square Holdings,FTSE 100,Closed End Investments
+PCT.L,PCT,Polar Capital Technology Trust,FTSE 100,Closed End Investments
+PRU.L,PRU,Prudential plc,FTSE 100,Life Insurance
+RKT.L,RKT,Reckitt,FTSE 100,"Personal Care, Drug and Grocery Stores"
+REL.L,REL,RELX,FTSE 100,Software and Computer Services
+RTO.L,RTO,Rentokil Initial,FTSE 100,Industrial Support Services
+RIO.L,RIO,Rio Tinto,FTSE 100,Industrial Metals and Mining
+RR.L,RR,Rolls-Royce Holdings,FTSE 100,Aerospace and Defense
+SGE.L,SGE,Sage Group,FTSE 100,Software and Computer Services
+SBRY.L,SBRY,Sainsbury's,FTSE 100,"Personal Care, Drug and Grocery Stores"
+SMT.L,SMT,Scottish Mortgage Investment Trust,FTSE 100,Closed End Investments
+SGRO.L,SGRO,Segro,FTSE 100,Real Estate Investment Trusts
+SVT.L,SVT,Severn Trent,FTSE 100,"Gas, Water and Multi-utilities"
+SHEL.L,SHEL,Shell plc,FTSE 100,Non-Renewable Energy
+SMIN.L,SMIN,Smiths Group,FTSE 100,General Industrials
+SN.L,SN,Smith & Nephew,FTSE 100,Medical Equipment and Services
+SPX.L,SPX,Spirax Group,FTSE 100,Industrial Engineering
+SSE.L,SSE,SSE plc,FTSE 100,Electricity
+STAN.L,STAN,Standard Chartered,FTSE 100,Banks
+SDLF.L,SDLF,Standard Life,FTSE 100,Life Insurance
+STJ.L,STJ,St. James's Place,FTSE 100,Investment Banking and Brokerage Services
+TSCO.L,TSCO,Tesco,FTSE 100,"Personal Care, Drug and Grocery Stores"
+BBOX.L,BBOX,Tritax Big Box REIT,FTSE 100,Real Estate Investment Trusts
+ULVR.L,ULVR,Unilever,FTSE 100,"Personal Care, Drug and Grocery Stores"
+UU.L,UU,United Utilities,FTSE 100,"Gas, Water and Multi-utilities"
+VOD.L,VOD,Vodafone Group,FTSE 100,Telecommunications Service Providers
+WEIR.L,WEIR,Weir,FTSE 100,Industrial Engineering
+WTB.L,WTB,Whitbread,FTSE 100,Travel and Leisure
+WPP.L,WPP,WPP,FTSE 100,Media
+3IN.L,3IN,3i Infrastructure,FTSE 250,Financial Services
+FOUR.L,FOUR,4imprint,FTSE 250,Media
+AAS.L,AAS,Aberdeen Asia Focus,FTSE 250,Investment Trusts
+ASL.L,ASL,Aberforth Smaller Companies Trust,FTSE 250,Investment Trusts
+AEP.L,AEP,AEP Plantations,FTSE 250,Food Producers
+ALFA.L,ALFA,Alfa Financial Software,FTSE 250,Software and Computer Services
+ATT.L,ATT,Allianz Technology Trust,FTSE 250,Investment Trusts
+AMRQ.L,AMRQ,Amaroq,FTSE 250,Industrial Metals and Mining
+AO.L,AO,AO World,FTSE 250,Retail
+APN.L,APN,Applied Nutrition,FTSE 250,Food Producers
+ASHM.L,ASHM,Ashmore Group,FTSE 250,Financial Services
+AIE.L,AIE,Ashoka India Equity Investment Trust,FTSE 250,Investment Trusts
+ASC.L,ASC,ASOS,FTSE 250,Retailers
+ATYM.L,ATYM,Atalaya Mining,FTSE 250,Industrial Metals and Mining
+ATG.L,ATG,Auction Technology Group,FTSE 250,Software and Computer Services
+AGT.L,AGT,AVI Global Trust,FTSE 250,Investment Trusts
+AVON.L,AVON,Avon Technologies,FTSE 250,Industrial Goods and Services
+BME.L,BME,B&M,FTSE 250,Retailers
+BGFD.L,BGFD,Baillie Gifford Japan Trust,FTSE 250,Investment Trusts
+USA.L,USA,Baillie Gifford US Growth Trust,FTSE 250,Investment Trusts
+BCG.L,BCG,Baltic Classifieds,FTSE 250,Consumer Digital Services
+BNKR.L,BNKR,Bankers Investment Trust,FTSE 250,Investment Trusts
+BAG.L,BAG,A.G. Barr,FTSE 250,Beverages
+AJB.L,AJB,AJ Bell,FTSE 250,Financial Services
+BWY.L,BWY,Bellway,FTSE 250,Home Construction
+BKG.L,BKG,Berkeley Group Holdings,FTSE 250,Household goods & home construction
+BHMG.L,BHMG,BH Macro,FTSE 250,Hedge Funds
+BYG.L,BYG,Big Yellow Group,FTSE 250,Real Estate Investment Trusts
+BPCR.L,BPCR,Biopharma Credit,FTSE 250,Investment Trusts
+BRGE.L,BRGE,BlackRock Greater Europe Investment Trust,FTSE 250,Investment Trusts
+BRSC.L,BRSC,BlackRock Smaller Companies Trust,FTSE 250,Investment Trusts
+BRWM.L,BRWM,BlackRock World Mining Trust,FTSE 250,Investment Trusts
+BMY.L,BMY,Bloomsbury Publishing,FTSE 250,Media
+BOY.L,BOY,Bodycote,FTSE 250,Industrial Engineering
+BREE.L,BREE,Breedon Group,FTSE 250,Construction & Materials
+BPT.L,BPT,Bridgepoint Group,FTSE 250,Financial Services
+BUT.L,BUT,Brunner Investment Trust,FTSE 250,Investment Trusts
+BYIT.L,BYIT,Bytes Technology Group,FTSE 250,Aerospace & Defence
+CLDN.L,CLDN,Caledonia Investments,FTSE 250,Investment Trusts
+CGT.L,CGT,Capital Gearing Trust,FTSE 250,Investment Trusts
+CWR.L,CWR,Ceres Power,FTSE 250,Alternative Energy
+CHG.L,CHG,Chemring Group,FTSE 250,Aerospace & Defence
+CSN.L,CSN,Chesnara,FTSE 250,Life Insurance
+CTY.L,CTY,City of London Investment Trust,FTSE 250,Investment Trusts
+CKN.L,CKN,Clarkson,FTSE 250,Industrial Transportation
+CBG.L,CBG,Close Brothers Group,FTSE 250,Financial Services
+CMCX.L,CMCX,CMC Markets,FTSE 250,Financial Services
+COA.L,COA,Coats Group,FTSE 250,Consumer Staples
+CORD.L,CORD,Cordiant Digital Infrastructure,FTSE 250,Investment Trusts
+COST.L,COST,Costain Group,FTSE 250,Engineering and Construction
+CWK.L,CWK,Cranswick,FTSE 250,Food Producers
+CURY.L,CURY,Currys,FTSE 250,Retailers
+CVSG.L,CVSG,CVS Group,FTSE 250,Health Care
+DLN.L,DLN,Derwent London,FTSE 250,Real Estate Investment Trusts
+DSCV.L,DSCV,discoverIE,FTSE 250,Support Services
+DOM.L,DOM,Domino's Pizza,FTSE 250,Travel & Leisure
+DRX.L,DRX,Drax Group,FTSE 250,Electricity
+DOCS.L,DOCS,Dr. Martens,FTSE 250,Retailers
+DNLM.L,DNLM,Dunelm Group,FTSE 250,Retailers
+EDIN.L,EDIN,Edinburgh Investment Trust,FTSE 250,Investment Trusts
+EWI.L,EWI,Edinburgh Worldwide Investment Trust,FTSE 250,Investment Trusts
+ELM.L,ELM,Elementis,FTSE 250,Chemicals
+ENOG.L,ENOG,Energean,FTSE 250,Oil & Gas Producers
+ENQ.L,ENQ,EnQuest,FTSE 250,Oil & Gas Producers
+ENT.L,ENT,Entain,FTSE 250,Travel & leisure
+ESCT.L,ESCT,European Smaller Companies Trust,FTSE 250,Investment Trusts
+EWG.L,EWG,Eurowag,FTSE 250,Financial Services
+FCSS.L,FCSS,Fidelity China Special Situations,FTSE 250,Investment Trusts
+FEML.L,FEML,Fidelity Emerging Markets,FTSE 250,Investment Trusts
+FEV.L,FEV,Fidelity European Trust,FTSE 250,Investment Trusts
+FSV.L,FSV,Fidelity Special Values,FTSE 250,Investment Trusts
+FGT.L,FGT,Finsbury Growth & Income Trust,FTSE 250,Equity Investments
+FGP.L,FGP,FirstGroup,FTSE 250,Travel & Leisure
+FGEN.L,FGEN,Foresight Environmental Infrastructure,FTSE 250,Investment Trusts
+FSG.L,FSG,Foresight Group,FTSE 250,Investment Banking and Brokerage Services
+FRAS.L,FRAS,Frasers Group,FTSE 250,Retailers
+FCH.L,FCH,Funding Circle,FTSE 250,Financial Services
+GFRD.L,GFRD,Galliford Try,FTSE 250,Construction
+GAMA.L,GAMA,Gamma Communications,FTSE 250,Telecommunications
+GCP.L,GCP,GCP Infrastructure Investments,FTSE 250,General Financial
+GEN.L,GEN,Genuit Group,FTSE 250,Construction & Materials
+GNS.L,GNS,Genus,FTSE 250,Pharmaceuticals & Biotechnology
+DATA.L,DATA,GlobalData,FTSE 250,Industrial Goods and Services
+GSCT.L,GSCT,Global Smaller Companies Trust,FTSE 250,Investment Trusts
+GDWN.L,GDWN,Goodwin,FTSE 250,General Industrials
+GFTU.L,GFTU,Grafton Group,FTSE 250,Support Services
+GRI.L,GRI,Grainger,FTSE 250,Real Estate Investment & Services
+GPE.L,GPE,Great Portland Estates,FTSE 250,Real Estate Investment Trusts
+UKW.L,UKW,Greencoat UK Wind,FTSE 250,"Gas, Water & Multiutilities"
+GNC.L,GNC,Greencore,FTSE 250,"Food, Beverage and Tobacco"
+GRG.L,GRG,Greggs,FTSE 250,Food & Drug Retailers
+HFD.L,HFD,Halfords,FTSE 250,Retailers
+HMSO.L,HMSO,Hammerson,FTSE 250,Real Estate Investment Trusts
+HANA.L,HANA,Hansa Investment Company,FTSE 250,Investment Trusts
+HBR.L,HBR,Harbour Energy,FTSE 250,Oil & Gas Producers
+HVPE.L,HVPE,HarbourVest Global Private Equity,FTSE 250,Equity Investments
+HAS.L,HAS,Hays,FTSE 250,Support Services
+HTWS.L,HTWS,Helios Towers,FTSE 250,Telecomms
+HFEL.L,HFEL,Henderson Far East Income,FTSE 250,Investment Trusts
+HSL.L,HSL,Henderson Smaller Companies Investment Trust,FTSE 250,Investment Trusts
+HRI.L,HRI,Herald Investment Trust,FTSE 250,Investment Trusts
+HGT.L,HGT,Hg Capital Trust,FTSE 250,Investment Trusts
+HICL.L,HICL,HICL Infrastructure Company,FTSE 250,Investment Trusts
+HIK.L,HIK,Hikma Pharmaceuticals,FTSE 250,Pharmaceuticals and Biotechnology
+HILS.L,HILS,Hill & Smith,FTSE 250,Industrial Engineering
+HFG.L,HFG,Hilton Food Group,FTSE 250,Food Producers
+HOC.L,HOC,Hochschild Mining,FTSE 250,Basic Resources
+BOWL.L,BOWL,Hollywood Bowl Group,FTSE 250,Travel and leisure
+HTG.L,HTG,Hunting,FTSE 250,"Oil, Gas and Coal"
+ICGT.L,ICGT,ICG Enterprise Trust,FTSE 250,Investment Trusts
+INCH.L,INCH,Inchcape,FTSE 250,Retailers
+IHP.L,IHP,IntegraFin Holdings,FTSE 250,Financial Services
+INPP.L,INPP,International Public Partnerships,FTSE 250,Financial Services
+IWG.L,IWG,International Workplace Group,FTSE 250,Support Services
+IAD.L,IAD,Invesco Asia Dragon Trust,FTSE 250,Investment Trusts
+IGET.L,IGET,Invesco Global Equity Income Trust,FTSE 250,Investment Trusts
+IPO.L,IPO,IP Group,FTSE 250,Financial Services
+ITV.L,ITV,ITV,FTSE 250,Media
+JMAT.L,JMAT,Johnson Matthey,FTSE 250,Chemicals
+JSG.L,JSG,Johnson Service Group,FTSE 250,Industrial Support Services
+JAM.L,JAM,JPMorgan American Investment Trust,FTSE 250,Investment Trusts
+JCH.L,JCH,JPMorgan Claverhouse Investment Trust,FTSE 250,Investment Trusts
+JEMI.L,JEMI,JPMorgan Emerging Markets Dividend Income,FTSE 250,Investment Trusts
+JMGI.L,JMGI,JPMorgan Emerging Markets Growth & Income,FTSE 250,Investment Trusts
+JEDT.L,JEDT,JPMorgan European Discovery,FTSE 250,Investment Trusts
+JEGI.L,JEGI,JPMorgan European Growth & Income,FTSE 250,Investment Trusts
+JGGI.L,JGGI,JPMorgan Global Growth & Income,FTSE 250,Investment Trusts
+JFJ.L,JFJ,JPMorgan Japanese Investment Trust,FTSE 250,Investment Trusts
+JUP.L,JUP,Jupiter Fund Management,FTSE 250,Financial Services
+KNOS.L,KNOS,Kainos,FTSE 250,Software & Computer Services
+KLR.L,KLR,Keller Group,FTSE 250,Construction & Materials
+KIE.L,KIE,Kier Group,FTSE 250,Construction & Materials
+LRE.L,LRE,Lancashire Holdings,FTSE 250,Nonlife Insurance
+LWDB.L,LWDB,Law Debenture,FTSE 250,Investment Trusts
+EMG.L,EMG,Man Group,FTSE 250,Investment Trusts
+MEGP.L,MEGP,ME Group International,FTSE 250,Leisure Goods
+MRC.L,MRC,Mercantile Investment Trust,FTSE 250,Collective Investments
+MRCH.L,MRCH,Merchants Trust,FTSE 250,Investment Trusts
+MNO.L,MNO,Meridian Mining,FTSE 250,Industrial Metals and Mining
+MTRO.L,MTRO,Metro Bank,FTSE 250,Banks
+PAGE.L,PAGE,Michael Page,FTSE 250,Support Services
+MAB.L,MAB,Mitchells & Butlers,FTSE 250,Travel & Leisure
+MTO.L,MTO,Mitie,FTSE 250,Support Services
+GROW.L,GROW,Molten Ventures,FTSE 250,Financial Services
+MNDI.L,MNDI,Mondi,FTSE 250,Containers & packaging
+MNKS.L,MNKS,Monks Investment Trust,FTSE 250,Investment Trusts
+MONY.L,MONY,MONY Group,FTSE 250,Media
+MOON.L,MOON,Moonpig,FTSE 250,Retailers
+MGAM.L,MGAM,Morgan Advanced Materials,FTSE 250,Electronic & Electrical Equipment
+MGNS.L,MGNS,Morgan Sindall Group,FTSE 250,Construction & Materials
+MUT.L,MUT,Murray Income Trust,FTSE 250,Investment Trusts
+MYI.L,MYI,Murray International Trust,FTSE 250,Investment Trusts
+NCC.L,NCC,NCC Group,FTSE 250,Software and Computer Services
+NBPE.L,NBPE,Neuberger Private Equity Partners,FTSE 250,Collective Investments
+N91.L,N91,Ninety One,FTSE 250,Financial Services
+NAIT.L,NAIT,North American Income Trust,FTSE 250,Investment Trusts
+NAS.L,NAS,North Atlantic Smaller Companies Investment Trust,FTSE 250,Investment Trusts
+OCI.L,OCI,Oakley Capital Investments,FTSE 250,Investment Trusts
+OCDO.L,OCDO,Ocado Group,FTSE 250,Food & drug retailers
+OSB.L,OSB,OSB Group,FTSE 250,Banks
+OXB.L,OXB,Oxford Biomedica,FTSE 250,Pharmaceuticals and Biotechnology
+OXIG.L,OXIG,Oxford Instruments,FTSE 250,Electronic & Electrical Equipment
+ONT.L,ONT,Oxford Nanopore Technologies,FTSE 250,Health Care
+PHI.L,PHI,Pacific Horizon Investment Trust,FTSE 250,Investment Trusts
+PAF.L,PAF,Pan African Resources,FTSE 250,Precious Metals and Mining
+PINT.L,PINT,Pantheon Infrastructure,FTSE 250,Investment Trusts
+PIN.L,PIN,Pantheon International,FTSE 250,Equity Investments
+PAG.L,PAG,Paragon Banking Group,FTSE 250,Financial Services
+PEY.L,PEY,Partners Group Private Equity,FTSE 250,Investment Trusts
+PPET.L,PPET,Patria Private Equity Trust,FTSE 250,Financial Services
+PNN.L,PNN,Pennon Group,FTSE 250,"Gas, Water & Multiutilities"
+PSN.L,PSN,Persimmon,FTSE 250,Household goods & home construction
+PNL.L,PNL,Personal Assets Trust,FTSE 250,Investment Trusts
+PETS.L,PETS,Pets at Home,FTSE 250,Retailers
+PTEC.L,PTEC,Playtech,FTSE 250,Software & Computer Services
+PLUS.L,PLUS,Plus500,FTSE 250,Financial Services
+PCGH.L,PCGH,Polar Capital Global Healthcare Trust,FTSE 250,Investment Trusts
+POLN.L,POLN,Pollen Street Group,FTSE 250,Financial Services
+PPH.L,PPH,PPHE Hotel Group,FTSE 250,Travel and Leisure
+PFD.L,PFD,Premier Foods,FTSE 250,Food & Drug Retailers
+PHP.L,PHP,Primary Health Properties,FTSE 250,Real Estate Investment Trusts
+PRN.L,PRN,Princes Group,FTSE 250,Food and drink
+QQ.L,QQ,Qinetiq,FTSE 250,Aerospace & Defence
+QLT.L,QLT,Quilter,FTSE 250,Financial Services
+RNK.L,RNK,Rank Group,FTSE 250,Travel and Leisure
+RPI.L,RPI,Raspberry Pi Holdings,FTSE 250,Technology
+RAT.L,RAT,Rathbones,FTSE 250,Financial Services
+RSW.L,RSW,Renishaw,FTSE 250,Electronic & Electrical Equipment
+RHIM.L,RHIM,RHI Magnesita,FTSE 250,Support Services
+RMV.L,RMV,Rightmove,FTSE 250,Media
+RCP.L,RCP,RIT Capital Partners,FTSE 250,Investment Trusts
+ROSE.L,ROSE,Rosebank Industries,FTSE 250,Industrial Goods and Services
+ROR.L,ROR,Rotork,FTSE 250,Industrial Engineering
+RS1.L,RS1,RS Group,FTSE 250,Industrials
+RTW.L,RTW,RTW Biotech Opportunities,FTSE 250,Investment Trusts
+RICA.L,RICA,Ruffer Investment Company,FTSE 250,Investment Trusts
+SAFE.L,SAFE,Safestore,FTSE 250,Real Estate Investment Trusts
+SAGA.L,SAGA,Saga,FTSE 250,Travel and Leisure
+SVS.L,SVS,Savills,FTSE 250,Real Estate Investment & Services
+MNTN.L,MNTN,Schiehallion Fund,FTSE 250,Investment Trusts
+ATR.L,ATR,Schroder Asian Total Return Investment Company,FTSE 250,Investment Trusts
+SDP.L,SDP,Schroder AsiaPacific Fund,FTSE 250,Investment Trusts
+SOI.L,SOI,Schroder Oriental Income Fund,FTSE 250,Financial Services
+SAIN.L,SAIN,Scottish American Investment Company,FTSE 250,Investment Trusts
+SEIT.L,SEIT,SDCL Efficiency Income Trust,FTSE 250,Energy
+SEQI.L,SEQI,Sequoia Economic Infrastructure Income Fund,FTSE 250,Financial Services
+SSIT.L,SSIT,Seraphim Space Investment Trust,FTSE 250,Investment Trusts
+SRP.L,SRP,Serco,FTSE 250,Support Services
+SHC.L,SHC,Shaftesbury Capital,FTSE 250,Real Estate Investment Trusts
+SHAW.L,SHAW,Shawbrook Bank,FTSE 250,Banking
+SRE.L,SRE,Sirius Real Estate,FTSE 250,Real Estate
+SCT.L,SCT,Softcat,FTSE 250,Software & Computer Services
+SSPG.L,SSPG,SSP Group,FTSE 250,Retailers
+SUPR.L,SUPR,Supermarket Income REIT,FTSE 250,Real Estate Investment Trusts
+SYNC.L,SYNC,Syncona,FTSE 250,Pharmaceuticals & Biotechnology
+THRL.L,THRL,Target Healthcare REIT,FTSE 250,Real Estate Investment Trusts
+TATE.L,TATE,Tate & Lyle,FTSE 250,Food Producers
+TW.L,TW,Taylor Wimpey,FTSE 250,Household goods & home construction
+TBCG.L,TBCG,TBC Bank,FTSE 250,Banks
+TEP.L,TEP,Telecom Plus,FTSE 250,Telecomms
+TMPL.L,TMPL,Temple Bar Investment Trust,FTSE 250,Collective Investments
+TEM.L,TEM,Templeton Emerging Markets Investment Trust,FTSE 250,Investment Trusts
+TRIG.L,TRIG,The Renewables Infrastructure Group,FTSE 250,Investment Trusts
+THG.L,THG,THG,FTSE 250,Personal Products
+TCAP.L,TCAP,TP ICAP,FTSE 250,Support Services
+TRN.L,TRN,Trainline,FTSE 250,Industrial Transportation
+TPK.L,TPK,Travis Perkins,FTSE 250,Support Services
+TRY.L,TRY,TR Property Investment Trust,FTSE 250,Investment Trusts
+TRST.L,TRST,Trustpilot,FTSE 250,Technology
+TFIF.L,TFIF,Twentyfour Income Fund,FTSE 250,Investment Trusts
+UTG.L,UTG,Unite Group,FTSE 250,Real estate investment trusts
+UEM.L,UEM,Utilico Emerging Markets,FTSE 250,Investment Trusts
+VSVS.L,VSVS,Vesuvius,FTSE 250,General Industrials
+VCT.L,VCT,Victrex,FTSE 250,Chemicals
+VEIL.L,VEIL,Vietnam Enterprise Investments,FTSE 250,General Financial
+VOF.L,VOF,VinaCapital Vietnam Opportunity Fund,FTSE 250,General Financial
+VTY.L,VTY,Vistry Group,FTSE 250,Home Construction
+VLX.L,VLX,Volex,FTSE 250,Industrial Goods and Services
+FAN.L,FAN,Volution Group,FTSE 250,Construction & Materials
+WOSG.L,WOSG,Watches of Switzerland,FTSE 250,Personal Goods
+JDW.L,JDW,Wetherspoons,FTSE 250,Travel & Leisure
+SMWH.L,SMWH,WHSmith,FTSE 250,Retailers
+WIX.L,WIX,Wickes,FTSE 250,Retailers
+WIZZ.L,WIZZ,Wizz Air,FTSE 250,Travel & Leisure
+WKP.L,WKP,Workspace Group,FTSE 250,Real Estate Investment Trusts
+WWH.L,WWH,Worldwide Healthcare Trust,FTSE 250,Investment Trusts
+XPP.L,XPP,XP Power,FTSE 250,Industrial Goods and Services
+XPS.L,XPS,XPS Pensions,FTSE 250,Financial Services
+YNGA.L,YNGA,Young's,FTSE 250,Travel and Leisure
+ZIG.L,ZIG,Zigup,FTSE 250,Support Services

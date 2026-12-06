@@ -243,6 +243,8 @@ Clean dark/light theme, consistent colours, mobile-first — open it on your pho
 
 Each milestone ends with tests passing and something you can run.
 
+**Progress (6 Dec 2026):** First slice shipped — FTSE 350 universe, Yahoo data with currency conversion, all playbook lenses + red flags, static dashboard on Pages, nightly GitHub Actions build, offline test suite. Covers most of M0–M3 (no SQLite store yet — not needed until the news engine in M4).
+
 | # | Milestone | Done when |
 |---|---|---|
 | **M0** | Foundation — project scaffold, config, database models, CLI, logging, test harness, `.gitignore`, README | `pytest` green; `investify health` runs |

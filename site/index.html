@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1419">
+  <title>Investify</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">◆</span>
+      <div>
+        <h1>Investify</h1>
+        <p class="sub">Stocks ranked by the methods of great investors</p>
+      </div>
+    </div>
+    <nav class="markets" aria-label="Market">
+      <button class="market active" data-market="uk">🇬🇧 UK</button>
+      <button class="market" disabled title="Coming soon">🇮🇪 Ireland</button>
+      <button class="market" disabled title="Coming soon">🇳🇬 Nigeria</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="lens-bar" aria-label="Investor lens">
+      <div id="lenses" class="chips" role="tablist"></div>
+      <p id="lens-desc" class="lens-desc"></p>
+    </section>
+
+    <section class="controls">
+      <input id="search" type="search" placeholder="Search company or ticker" autocomplete="off">
+      <select id="sector" aria-label="Sector"><option value="">All sectors</option></select>
+      <label class="toggle"><input id="hide-flags" type="checkbox"> Hide red flags</label>
+    </section>
+
+    <section id="status" class="status"></section>
+    <ol id="list" class="list"></ol>
+  </main>
+
+  <dialog id="detail" class="detail">
+    <div class="detail-inner">
+      <button class="close" id="close" aria-label="Close">✕</button>
+      <div id="detail-body"></div>
+    </div>
+  </dialog>
+
+  <footer class="foot">
+    <p id="meta"></p>
+    <p>Free public data (Yahoo Finance via yfinance, Wikipedia index lists). Rules from
+      <a href="https://github.com/x25237489-cpu/investify/blob/main/docs/investor-playbook.md">the investor playbook</a>.
+      Research tool, not financial advice.</p>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>
