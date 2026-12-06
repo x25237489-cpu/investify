@@ -1,0 +1,59 @@
+name: UK news
+
+on:
+  schedule:
+    - cron: "*/10 6-18 * * 1-5" # covers 07:00-18:00 UK across GMT and BST
+    - cron: "0 * * * *"        # hourly outside market hours and on weekends
+    - cron: "30 6,7 * * 1-5"   # 07:30 UK morning brief across BST and GMT
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: pip install -e .
+      - name: Fetch current published files
+        run: |
+          mkdir -p _site/data
+          curl -fsSL "https://x25237489-cpu.github.io/investify/data/uk.json" -o _site/data/uk.json
+          curl -fsSL "https://x25237489-cpu.github.io/investify/data/quotes-uk.json" -o _site/data/quotes-uk.json || echo "no quotes yet"
+          curl -fsSL "https://x25237489-cpu.github.io/investify/data/news-uk.json" -o previous-news.json || echo "no previous news yet"
+      - name: Refresh news and optional alerts
+        env:
+          WATCHLIST: ${{ secrets.WATCHLIST }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: investify news --rankings _site/data/uk.json --previous previous-news.json --out _site/data/news-uk.json
+      - name: Refresh news catalyst
+        run: investify news-score --rankings _site/data/uk.json --news _site/data/news-uk.json
+      - name: Copy dashboard
+        run: investify site --out _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: news
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

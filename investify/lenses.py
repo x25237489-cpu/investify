@@ -7,6 +7,8 @@ itself: a list of pass/fail checks and the strongest reasons behind the score.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from math import exp
 
 import numpy as np
 import pandas as pd
@@ -441,3 +443,56 @@ def score_market(companies: list[CompanyMetrics]) -> dict[str, dict[str, LensRes
     for t in tickers:
         res[t]["_flags"] = flags[t]  # type: ignore[assignment]
     return res
+
+
+def apply_news_catalyst(payload: dict, news: dict, now: datetime | None = None) -> dict:
+    """Refresh Balanced's 10% catalyst and Templeton's sentiment check without score drift.
+
+    The nightly ranking creates a fresh base score. News runs retain that base score so each
+    refresh recalculates from original fundamentals rather than compounding adjustments.
+    """
+    now = now or datetime.now(timezone.utc)
+    stocks = payload.get("stocks", [])
+    raw = {s["ticker"]: 0.0 for s in stocks}
+    sentiment = {s["ticker"]: 0.0 for s in stocks}
+    counts = {s["ticker"]: 0 for s in stocks}
+    for event in news.get("events", []):
+        try:
+            age = max(0, (now - datetime.fromisoformat(event["published_at"])).total_seconds() / 86400)
+        except (KeyError, ValueError):
+            continue
+        if age > 30:
+            continue
+        impact = event.get("direction", 0) * event.get("materiality", 0) * event.get("confidence", 0)
+        for ticker in event.get("tickers", []):
+            if ticker in raw:
+                raw[ticker] += impact * exp(-age / 5)
+                sentiment[ticker] += impact
+                counts[ticker] += 1
+    values = pd.Series(raw)
+    # Neutral 50 when there are no events, avoiding a blanket penalty for quiet companies.
+    ranks = values.rank(pct=True).mul(100) if values.nunique() > 1 else pd.Series(50.0, index=values.index)
+    sentiment_values = pd.Series({t: sentiment[t] for t in raw if counts[t]})
+    threshold = sentiment_values.quantile(.1) if len(sentiment_values) >= 10 else None
+    for stock in stocks:
+        ticker = stock["ticker"]
+        stock["catalyst"] = round(raw[ticker], 3)
+        balanced = stock["lenses"].get("balanced", {})
+        if balanced.get("score") is not None:
+            base = balanced.setdefault("base_score", balanced["score"])
+            base_reasons = balanced.setdefault("base_reasons", list(balanced.get("reasons", [])))
+            balanced["score"] = round(.9 * base + .1 * float(ranks[ticker]), 1)
+            balanced["reasons"] = base_reasons + ([f"News catalyst {raw[ticker]:+.1f} (10% of Balanced)"]
+                                                    if counts[ticker] else [])
+        templeton = stock["lenses"].get("templeton_contrarian", {})
+        for check in templeton.get("checks", []):
+            if check.get("label") == "News sentiment at extreme pessimism":
+                check["pass"] = None if threshold is None or not counts[ticker] else bool(sentiment[ticker] <= threshold)
+                check["value"] = "not enough 30-day news" if threshold is None else f"30-day sentiment {sentiment[ticker]:+.1f}"
+        checks = templeton.get("checks", [])
+        if checks:
+            templeton["tag"] = "Candidate" if all(c.get("pass") is True for c in checks) else ""
+    ranked = [s for s in stocks if s["lenses"].get("balanced", {}).get("score") is not None]
+    for rank, stock in enumerate(sorted(ranked, key=lambda s: -s["lenses"]["balanced"]["score"]), 1):
+        stock["lenses"]["balanced"]["rank"] = rank
+    return payload

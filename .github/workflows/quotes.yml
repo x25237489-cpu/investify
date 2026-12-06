@@ -35,6 +35,7 @@ jobs:
         run: |
           mkdir -p _site/data
           curl -fsSL "https://x25237489-cpu.github.io/investify/data/uk.json" -o _site/data/uk.json
+          curl -fsSL "https://x25237489-cpu.github.io/investify/data/news-uk.json" -o _site/data/news-uk.json || echo "no news yet"
 
       - name: Download quotes
         run: investify quotes --rankings _site/data/uk.json --out _site/data/quotes-uk.json

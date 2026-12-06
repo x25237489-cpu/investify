@@ -44,6 +44,7 @@ jobs:
           mkdir -p _site/data
           curl -fsSL "https://x25237489-cpu.github.io/investify/data/uk.json" -o previous-uk.json || echo "no previous data yet"
           curl -fsSL "https://x25237489-cpu.github.io/investify/data/quotes-uk.json" -o _site/data/quotes-uk.json || echo "no quotes yet"
+          curl -fsSL "https://x25237489-cpu.github.io/investify/data/news-uk.json" -o _site/data/news-uk.json || echo "no news yet"
 
       - name: Build UK rankings
         if: github.event_name != 'push'
@@ -58,6 +59,9 @@ jobs:
         if: github.event_name == 'push'
         run: |
           if [ -f previous-uk.json ]; then cp previous-uk.json _site/data/uk.json; fi
+
+      - name: Apply latest news catalyst
+        run: investify news-score --rankings _site/data/uk.json --news _site/data/news-uk.json
 
       - name: Copy dashboard
         run: investify site --out _site

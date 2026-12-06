@@ -1,6 +1,6 @@
 # Investify
 
-Personal investment research app that ranks stocks in the **UK, Ireland and Nigeria** using the published methods of ten great investors, and (coming next) watches market-moving news. Built entirely on free, keyless data, and runs entirely on GitHub.
+Personal investment research app that ranks stocks in the **UK** using the published methods of ten great investors, and watches market-moving news. Ireland and Nigeria remain on the roadmap. Built entirely on free, keyless data, and runs entirely on GitHub.
 
 **Live dashboard:** https://x25237489-cpu.github.io/investify/
 
@@ -28,13 +28,18 @@ The rules come from [docs/investor-playbook.md](docs/investor-playbook.md); the 
 |---|---|---|
 | `Rankings + site` | 05:30 UTC Tue–Sat, on demand, and on code pushes | Download → score → publish to Pages. A bad run (e.g. data source blocked) fails and leaves the last good site up |
 | `Intraday quotes` | Every 15 min, Mon–Fri 07:00–16:59 UTC | Price, day change, day range, volume and intraday chart for every stock (~15–30 min behind the market) |
+| `UK news` | About every 10 min on weekdays; hourly otherwise | Public RNS and RSS headlines, 30-day timeline, optional private ntfy alerts |
 | `Tests` | Every push | Offline unit tests |
 
-**Searching a company** shows: today's price and intraday chart, past-year chart, scores and checks under all 8 lenses, red flags, ~30 key ratios, a year-by-year financials table, full financial statements (TradingView widget), and links to official RNS announcements and news. Companies outside the FTSE 350 can be looked up by LSE ticker (financials + news links, no scores).
+**Searching a company** shows: today's price and intraday chart, past-year chart, scores and checks under all 8 lenses, red flags, ~30 key ratios, a year-by-year financials table, full financial statements (TradingView widget), and a linked news timeline with the reason each item may matter. Companies outside the FTSE 350 can be looked up by LSE ticker (financials + external news links, no scores).
+
+News uses Investegate's official RNS listing plus the public BBC Business and City AM RSS feeds. Reuters and Sharecast feeds currently deny scripted access; Proactive does not expose a confirmed public RSS feed. The app does not bypass their restrictions. Headlines are classified by rules by default; `ANTHROPIC_API_KEY` is an optional secret and any API error falls back to the rules.
+
+To receive private phone alerts, subscribe in the ntfy app to a hard-to-guess topic and set two GitHub Actions repository secrets: `NTFY_TOPIC` (the topic name) and `WATCHLIST` (comma-separated Yahoo tickers such as `VOD.L,TSCO.L`). Without them, the public news feed works and alerts are skipped. The published file stores only keyed hashes of sent event IDs, so it does not reveal the watchlist.
 
 Run it by hand: **Actions → Rankings + site → Run workflow** (optionally limit to the first N stocks).
 
-**One-time setting:** *Settings → Pages → Build and deployment → Source: **GitHub Actions***.
+**Pages source:** *Settings → Pages → Build and deployment → Source: **GitHub Actions***.
 
 ## Local development (optional)
 

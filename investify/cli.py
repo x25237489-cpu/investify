@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -38,6 +39,15 @@ def main(argv: list[str] | None = None) -> int:
     q = sub.add_parser("quotes", help="intraday quotes for every stock in a rankings file")
     q.add_argument("--rankings", type=Path, default=ROOT / "_site" / "data" / "uk.json")
     q.add_argument("--out", type=Path, default=ROOT / "_site" / "data" / "quotes-uk.json")
+
+    n = sub.add_parser("news", help="refresh the rolling UK news feed and optional phone alerts")
+    n.add_argument("--rankings", type=Path, default=ROOT / "_site" / "data" / "uk.json")
+    n.add_argument("--previous", type=Path, default=ROOT / "previous-news.json")
+    n.add_argument("--out", type=Path, default=ROOT / "_site" / "data" / "news-uk.json")
+
+    ns = sub.add_parser("news-score", help="apply news catalyst to published rankings")
+    ns.add_argument("--rankings", type=Path, default=ROOT / "_site" / "data" / "uk.json")
+    ns.add_argument("--news", type=Path, default=ROOT / "_site" / "data" / "news-uk.json")
 
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -72,6 +82,43 @@ def main(argv: list[str] | None = None) -> int:
         payload = quotes_from_rankings(args.rankings, args.out)
         print(f"quotes: {payload['count']} stocks")
         return 0 if payload["count"] else 1
+
+    if args.cmd == "news":
+        from datetime import datetime, timezone
+
+        from .alerts.ntfy import send_alerts
+        from .news.pipeline import run_news, watchlist_events
+
+        watchlist = {s.strip().upper() for s in os.getenv("WATCHLIST", "").split(",") if s.strip()}
+        watchlist = {s if "." in s else s + ".L" for s in watchlist}
+        payload = run_news(args.rankings, args.previous, args.out)
+        topic = os.getenv("NTFY_TOPIC", "")
+        if topic and watchlist:
+            try:
+                private = watchlist_events(args.rankings, watchlist)
+                alert_payload = {"events": payload["events"] + private, "sent_ids": payload["sent_ids"]}
+                sent = send_alerts(alert_payload, watchlist, topic, datetime.now(timezone.utc))
+                payload["sent_ids"] = alert_payload["sent_ids"]
+                args.out.write_text(json.dumps(payload, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+                print(f"alerts sent: {sent}")
+            except Exception as exc:
+                logging.warning("phone alerts unavailable (%s)", type(exc).__name__)
+        print(f"news events: {len(payload['events'])}")
+        return 0
+
+    if args.cmd == "news-score":
+        from .lenses import apply_news_catalyst
+
+        if args.news.exists() and args.rankings.exists():
+            try:
+                news = json.loads(args.news.read_text(encoding="utf-8"))
+            except json.JSONDecodeError:
+                logging.warning("news file is not valid JSON; keeping base rankings")
+            else:
+                payload = json.loads(args.rankings.read_text(encoding="utf-8"))
+                apply_news_catalyst(payload, news)
+                args.rankings.write_text(json.dumps(payload, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+        return 0
 
     if args.cmd == "snapshot-universe":
         from . import universe as uni

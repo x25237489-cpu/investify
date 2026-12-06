@@ -1,6 +1,6 @@
 "use strict";
 
-const state = { data: null, quotes: null, lens: "balanced", detailLens: null, search: "", sector: "", hideFlags: false };
+const state = { data: null, quotes: null, news: null, lens: "balanced", detailLens: null, search: "", sector: "", hideFlags: false };
 const $ = (id) => document.getElementById(id);
 
 const PCT = new Set(["roce", "roce_avg", "roe", "roe_avg", "gross_margin", "op_margin", "op_margin_stdev",
@@ -63,7 +63,8 @@ async function load() {
     (d.market.failures.length ? ` · ${d.market.failures.length} failed to download` : "");
   if (params.get("stock")) openDetail(params.get("stock"));
   loadQuotes();
-  setInterval(() => { if (document.visibilityState === "visible") loadQuotes(); }, 60000);
+  loadNews();
+  setInterval(() => { if (document.visibilityState === "visible") { loadQuotes(); loadNews(); } }, 60000);
 }
 
 function buildLenses() {
@@ -113,9 +114,11 @@ function render() {
     const ok = ranked(s);
     const high = s.flags.filter((f) => f.severity === "high").length;
     const why = ok ? r.reasons.join(" · ") : `Not ranked by this lens: ${r ? r.why_not : "no data"}`;
+    const recent = (state.news?.events || []).find((e) => e.tickers.includes(s.ticker) && Date.now() - Date.parse(e.published_at) < 86400000);
+    const badge = recent ? `<span class="news-badge ${recent.direction > 0 ? "positive" : recent.direction < 0 ? "negative" : ""}">${esc(recent.event_type)}</span>` : "";
     return `<li class="row" tabindex="0" data-t="${esc(s.ticker)}">
       <div class="rank">${ok ? r.rank : "–"}</div>
-      <div><div class="name">${esc(s.name)}${ok && r.tag ? `<span class="tag">${esc(r.tag)}</span>` : ""}${high ? `<span class="flag" title="red flags">⚑ ${high}</span>` : ""}</div>
+      <div><div class="name">${esc(s.name)}${ok && r.tag ? `<span class="tag">${esc(r.tag)}</span>` : ""}${high ? `<span class="flag" title="red flags">⚑ ${high}</span>` : ""}${badge}</div>
         <div class="meta">${esc(s.epic || s.ticker)} · ${esc(s.sector || "")} · ${money(s.metrics.market_cap)}${quoteOf(s) ? ` · £${quoteOf(s).price.toFixed(2)} ${changeChip(quoteOf(s).change_pct)}` : ""}</div>
         ${why ? `<div class="why">${esc(why)}</div>` : ""}</div>
       <div class="score">${ok ? `<b>${Math.round(r.score)}</b><div class="bar"><i style="width:${Math.max(2, r.score)}%"></i></div>` : '<span class="meta">n/a</span>'}</div>
@@ -192,8 +195,9 @@ function drawDetail(s) {
     ${groups}
     <h3 id="d-fin">Financials by year (GBP)</h3>${finTable(s)}
     <h3>Full financial statements (live)</h3><div class="tv" id="tv-fin"></div>
-    <h3 id="d-news">News &amp; announcements</h3>${newsLinks(s.epic || s.ticker.replace(/\.L$/, ""), s.name, s.ticker)}
-    <p class="notes">A built-in news feed with "why it matters" summaries is the next step.</p>
+    <h3 id="d-news">News &amp; announcements</h3>
+    <div id="d-news-list" class="news-list">${stockNews(s.ticker)}</div>
+    <p class="notes">More sources</p>${newsLinks(s.epic || s.ticker.replace(/\.L$/, ""), s.name, s.ticker)}
     ${notes}
     <p class="notes" style="margin-top:18px">Scores use ${fmt("years_of_data", m.years_of_data)} years of accounts${m.report_currency && m.report_currency !== "GBP" ? `, reported in ${esc(m.report_currency)} and converted to GBP` : ""}. Live widgets by TradingView.</p>`;
   $("detail-body").querySelector(".lens-pick").onclick = (e) => {
@@ -284,6 +288,58 @@ function newsLinks(epic, name, ticker) {
   return `<div class="links">${links.map(([u, t, src]) =>
     `<a href="${u}" target="_blank" rel="noopener"><b>${t}</b><span>${src} ↗</span></a>`).join("")}</div>`;
 }
+
+// ---- public 30-day news feed -------------------------------------------------------------
+function newsCard(e) {
+  const when = new Date(e.published_at).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  return `<article class="news-card"><div class="meta"><span>${esc(when)}</span><span>${esc(e.source)}</span>
+    <span>${esc(e.tickers.join(", "))}</span><span>Importance ${Number(e.materiality)}</span>
+    <span class="news-badge ${e.direction > 0 ? "positive" : e.direction < 0 ? "negative" : ""}">${esc(e.event_type)}</span></div>
+    <a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${esc(e.title)}</a>
+    <p>${esc(e.why)}</p></article>`;
+}
+function stockNews(ticker) {
+  const events = (state.news?.events || []).filter((e) => e.tickers.includes(ticker)).slice(0, 20);
+  return events.length ? events.map(newsCard).join("") : '<p class="notes">No linked news in the last 30 days.</p>';
+}
+function renderNews() {
+  const events = state.news?.events || [];
+  const today = new Date().toLocaleDateString("en-GB", { timeZone: "Europe/London" });
+  const types = [...new Set(events.map((e) => e.event_type))].sort();
+  const typeSelect = $("news-type"), selected = typeSelect.value;
+  typeSelect.innerHTML = '<option value="">All types</option>' + types.map((t) => `<option value="${esc(t)}">${esc(t)}</option>`).join("");
+  typeSelect.value = selected;
+  const shown = events.filter((e) => new Date(e.published_at).toLocaleDateString("en-GB", { timeZone: "Europe/London" }) === today &&
+    (!typeSelect.value || e.event_type === typeSelect.value) && e.materiality >= Number($("news-materiality").value));
+  $("news-status").textContent = `${shown.length} linked event${shown.length === 1 ? "" : "s"} today`;
+  $("news-list").innerHTML = shown.length ? shown.map(newsCard).join("") : '<p class="notes">No matching company news today. Check back after the next update.</p>';
+}
+async function loadNews() {
+  try {
+    const r = await fetch("data/news-uk.json", { cache: "no-cache" });
+    if (!r.ok) return;
+    state.news = await r.json();
+  } catch (e) { return; }
+  renderNews();
+  if (state.data) render();
+  if ($("detail").open) {
+    const ticker = $("detail-body").dataset.t;
+    if (ticker && $("d-news-list")) $("d-news-list").innerHTML = stockNews(ticker);
+  }
+}
+$("rankings-tab").onclick = () => {
+  $("rankings-view").hidden = false; $("news-view").hidden = true;
+  $("rankings-tab").classList.add("active"); $("news-tab").classList.remove("active");
+  $("rankings-tab").setAttribute("aria-selected", "true"); $("news-tab").setAttribute("aria-selected", "false");
+};
+$("news-tab").onclick = () => {
+  $("rankings-view").hidden = true; $("news-view").hidden = false;
+  $("news-tab").classList.add("active"); $("rankings-tab").classList.remove("active");
+  $("news-tab").setAttribute("aria-selected", "true"); $("rankings-tab").setAttribute("aria-selected", "false");
+  renderNews();
+};
+$("news-type").onchange = renderNews;
+$("news-materiality").onchange = renderNews;
 
 // ---- our own year-by-year financials -------------------------------------------------------
 function finTable(s) {

@@ -312,6 +312,8 @@ Score = number of tests passed (0–7), plus the valuation discount.
 | **Momentum / Quant** | 10 | Trend and statistical signals, backtested |
 | **Balanced** | all | A blend; the default view |
 
+**News catalyst:** the Balanced score reserves 10% for recent company news. For each linked event, the rule-based direction (−1/0/+1) is multiplied by materiality (1–5), confidence (0–1) and `exp(−age in days / 5)`; the stock's sum is ranked against its market peers. When there is no linked news, the catalyst is neutral. Templeton's "maximum pessimism" flag also requires 30-day news sentiment in the bottom 10% of stocks with enough linked news; sparse news is shown as missing, not guessed.
+
 ### Market-wide tools
 | Tool | Built from | What it shows |
 |---|---|---|

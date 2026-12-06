@@ -24,6 +24,11 @@
   </header>
 
   <main>
+    <div class="view-tabs" role="tablist" aria-label="Dashboard view">
+      <button id="rankings-tab" class="view-tab active" role="tab" aria-selected="true">Rankings</button>
+      <button id="news-tab" class="view-tab" role="tab" aria-selected="false">Today's news</button>
+    </div>
+    <section id="rankings-view">
     <section class="lens-bar" aria-label="Investor lens">
       <div id="lenses" class="chips" role="tablist"></div>
       <p id="lens-desc" class="lens-desc"></p>
@@ -37,6 +42,19 @@
 
     <section id="status" class="status"></section>
     <ol id="list" class="list"></ol>
+    </section>
+    <section id="news-view" hidden>
+      <div class="controls">
+        <select id="news-type" aria-label="News type"><option value="">All types</option></select>
+        <select id="news-materiality" aria-label="Minimum importance">
+          <option value="1">All importance levels</option>
+          <option value="3">Important (3+)</option>
+          <option value="5">Most important (5)</option>
+        </select>
+      </div>
+      <p id="news-status" class="status"></p>
+      <div id="news-list" class="news-list"></div>
+    </section>
   </main>
 
   <dialog id="detail" class="detail">
