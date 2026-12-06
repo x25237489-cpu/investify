@@ -96,6 +96,7 @@ def run_uk(out_dir: Path, limit: int | None = None, cache_dir: Path | None = Non
             "sector": cm.cls.sector or l.index_sector,
             "industry": cm.cls.industry,
             "is_fund": cm.cls.is_fund,
+            "quote_currency": raws[cm.ticker].info.get("currency") or "GBp",
             "metrics": {k: cm.values.get(k) for k in SHOWN_METRICS},
             "history": cm.history,
             "price_history": cm.values.get("price_history", []),

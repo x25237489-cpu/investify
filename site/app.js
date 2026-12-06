@@ -1,6 +1,6 @@
 "use strict";
 
-const state = { data: null, lens: "balanced", detailLens: null, search: "", sector: "", hideFlags: false };
+const state = { data: null, quotes: null, lens: "balanced", detailLens: null, search: "", sector: "", hideFlags: false };
 const $ = (id) => document.getElementById(id);
 
 const PCT = new Set(["roce", "roce_avg", "roe", "roe_avg", "gross_margin", "op_margin", "op_margin_stdev",
@@ -52,6 +52,7 @@ async function load() {
   }
   const params = new URLSearchParams(location.hash.slice(1));
   if (params.get("lens")) state.lens = params.get("lens");
+  if (params.get("q")) { state.search = params.get("q"); $("search").value = state.search; }
   buildLenses();
   buildSectors();
   render();
@@ -61,6 +62,8 @@ async function load() {
     `${d.market.listings} stocks scored · universe from ${d.market.universe_source}` +
     (d.market.failures.length ? ` · ${d.market.failures.length} failed to download` : "");
   if (params.get("stock")) openDetail(params.get("stock"));
+  loadQuotes();
+  setInterval(() => { if (document.visibilityState === "visible") loadQuotes(); }, 60000);
 }
 
 function buildLenses() {
@@ -87,34 +90,48 @@ function render() {
   const L = lensInfo(state.lens);
   $("lens-desc").innerHTML = `<b>${esc(L.investor)}</b> — ${esc(L.summary)}`;
   const q = state.search.trim().toLowerCase();
-  let rows = state.data.stocks.filter((s) => s.lenses[state.lens] && s.lenses[state.lens].score !== null);
-  const ineligible = state.data.stocks.length - rows.length;
+  const ranked = (s) => s.lenses[state.lens] && s.lenses[state.lens].score !== null;
+  // Browsing shows the lens ranking; searching finds ANY company we cover, ranked or not.
+  let rows = q ? state.data.stocks.slice() : state.data.stocks.filter(ranked);
+  const ineligible = state.data.stocks.filter((s) => !ranked(s)).length;
   if (q) rows = rows.filter((s) => s.name.toLowerCase().includes(q) || s.ticker.toLowerCase().includes(q) || (s.epic || "").toLowerCase().includes(q));
   if (state.sector) rows = rows.filter((s) => s.sector === state.sector);
   if (state.hideFlags) rows = rows.filter((s) => !s.flags.some((f) => f.severity === "high"));
-  rows.sort((a, b) => a.lenses[state.lens].rank - b.lenses[state.lens].rank || b.lenses[state.lens].score - a.lenses[state.lens].score);
+  const rk = (s) => (ranked(s) ? s.lenses[state.lens].rank : 1e9);
+  rows.sort((a, b) => rk(a) - rk(b) || a.name.localeCompare(b.name));
 
-  $("status").textContent = `${rows.length} stocks ranked` + (ineligible ? ` · ${ineligible} not eligible for this lens` : "");
-  if (!rows.length) { $("list").innerHTML = '<li class="empty">Nothing matches.</li>'; return; }
+  $("status").textContent = q
+    ? `${rows.length} match${rows.length === 1 ? "" : "es"} — tap one for the full breakdown`
+    : `${rows.length} stocks ranked` + (ineligible ? ` · ${ineligible} not eligible for this lens (search to find them)` : "");
+  if (!rows.length) {
+    $("list").innerHTML = `<li class="empty">No ranked company matches “${esc(state.search)}”.<br>Investify scores the FTSE 350 today; Ireland and Nigeria are coming.<br><br>
+      <button class="lookup" data-lookup="${esc(state.search)}">Look up “${esc(state.search)}” live on the London Stock Exchange →</button></li>`;
+    return;
+  }
   $("list").innerHTML = rows.slice(0, 400).map((s) => {
     const r = s.lenses[state.lens];
+    const ok = ranked(s);
     const high = s.flags.filter((f) => f.severity === "high").length;
+    const why = ok ? r.reasons.join(" · ") : `Not ranked by this lens: ${r ? r.why_not : "no data"}`;
     return `<li class="row" tabindex="0" data-t="${esc(s.ticker)}">
-      <div class="rank">${r.rank}</div>
-      <div><div class="name">${esc(s.name)}${r.tag ? `<span class="tag">${esc(r.tag)}</span>` : ""}${high ? `<span class="flag" title="red flags">⚑ ${high}</span>` : ""}</div>
-        <div class="meta">${esc(s.epic || s.ticker)} · ${esc(s.sector || "")} · ${money(s.metrics.market_cap)}</div>
-        ${r.reasons.length ? `<div class="why">${esc(r.reasons.join(" · "))}</div>` : ""}</div>
-      <div class="score"><b>${Math.round(r.score)}</b><div class="bar"><i style="width:${Math.max(2, r.score)}%"></i></div></div>
+      <div class="rank">${ok ? r.rank : "–"}</div>
+      <div><div class="name">${esc(s.name)}${ok && r.tag ? `<span class="tag">${esc(r.tag)}</span>` : ""}${high ? `<span class="flag" title="red flags">⚑ ${high}</span>` : ""}</div>
+        <div class="meta">${esc(s.epic || s.ticker)} · ${esc(s.sector || "")} · ${money(s.metrics.market_cap)}${quoteOf(s) ? ` · £${quoteOf(s).price.toFixed(2)} ${changeChip(quoteOf(s).change_pct)}` : ""}</div>
+        ${why ? `<div class="why">${esc(why)}</div>` : ""}</div>
+      <div class="score">${ok ? `<b>${Math.round(r.score)}</b><div class="bar"><i style="width:${Math.max(2, r.score)}%"></i></div>` : '<span class="meta">n/a</span>'}</div>
     </li>`;
-  }).join("");
+  }).join("") + (q ? `<li class="empty"><button class="lookup" data-lookup="${esc(state.search)}">Not here? Look up “${esc(state.search)}” live on the LSE →</button></li>` : "");
 }
 
-function spark(points) {
+function spark(points, baseline) {
   if (!points || points.length < 2) return "";
-  const w = 600, h = 70, min = Math.min(...points), max = Math.max(...points), span = max - min || 1;
-  const d = points.map((p, i) => `${i ? "L" : "M"}${(i / (points.length - 1) * w).toFixed(1)},${(h - 4 - (p - min) / span * (h - 8)).toFixed(1)}`).join("");
-  const up = points[points.length - 1] >= points[0];
-  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-label="1-year price">
+  const all = baseline ? points.concat([baseline]) : points;
+  const w = 600, h = 70, min = Math.min(...all), max = Math.max(...all), span = max - min || 1;
+  const y = (p) => (h - 4 - (p - min) / span * (h - 8)).toFixed(1);
+  const d = points.map((p, i) => `${i ? "L" : "M"}${(i / (points.length - 1) * w).toFixed(1)},${y(p)}`).join("");
+  const up = points[points.length - 1] >= (baseline ?? points[0]);
+  const base = baseline ? `<line x1="0" x2="${w}" y1="${y(baseline)}" y2="${y(baseline)}" stroke="var(--muted)" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>` : "";
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-label="price chart">${base}
     <path d="${d}" fill="none" stroke="var(--${up ? "good" : "bad"})" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
 }
 
@@ -149,26 +166,162 @@ function drawDetail(s) {
     `<h3>${title}</h3><div class="metrics">${items.map(([k, label]) => `<div><span>${label}</span><b>${fmt(k, m[k])}</b></div>`).join("")}</div>`).join("");
   const notes = s.notes.length ? `<h3>Data notes</h3><ul class="notes">${s.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : "";
 
+  const why = `${reasons}<ul class="checks">${checks}</ul>`;
+  const existing = $("detail-body").dataset.t === s.ticker && $("d-why");
+  if (existing) {  // only the lens checks changed: keep the live widgets loaded
+    $("d-why").innerHTML = why;
+    $("detail-body").querySelectorAll("[data-dlens]").forEach((b) => b.classList.toggle("active", b.dataset.dlens === state.detailLens));
+    return;
+  }
+  const sym = tvSymbol(s);
+  $("detail-body").dataset.t = s.ticker;
   $("detail-body").innerHTML = `
     <div class="d-head"><h2>${esc(s.name)}</h2>
       <div class="meta">${esc(s.epic || s.ticker)} · ${esc(s.index)} · ${esc(s.sector)}${s.industry ? " · " + esc(s.industry) : ""}</div></div>
-    <div class="price">${m.price ? "£" + m.price.toFixed(2) : "–"} <span class="meta">· cap ${money(m.market_cap)}</span></div>
-    ${spark(s.price_history)}
-    <h3>Scores by lens</h3><div class="lens-grid">${lensCards}</div>
+    <div class="tabs" role="tablist">
+      <a href="#d-scores">Scores</a><a href="#d-live">Live</a><a href="#d-fin">Financials</a><a href="#d-news">News</a>
+    </div>
+    <h3 id="d-live">Price today <span class="badge">updates every 15 min · ~15–30 min delayed</span></h3>
+    <div id="d-quote" data-t="${esc(s.ticker)}">${quoteBlock(s)}</div>
+    <h3>Past year</h3>${spark(s.price_history)}
+    <p class="notes">Market cap ${money(m.market_cap)} · 12-month momentum ${fmt("momentum_12_1", m.momentum_12_1)} · ${fmt("drawdown_3y", m.drawdown_3y)} from 3-year high</p>
+    <h3 id="d-scores">Scores by lens</h3><div class="lens-grid">${lensCards}</div>
     <h3>Why — checks by lens</h3><div class="lens-pick">${pick}</div>
-    ${reasons}<ul class="checks">${checks}</ul>
+    <div id="d-why">${why}</div>
     <h3>Red flags (Munger)</h3>${flags}
-    ${groups}${notes}
-    <p class="notes" style="margin-top:18px">Based on ${fmt("years_of_data", m.years_of_data)} years of accounts${m.report_currency && m.report_currency !== "GBP" ? `, reported in ${esc(m.report_currency)} and converted to GBP` : ""}.</p>`;
+    ${groups}
+    <h3 id="d-fin">Financials by year (GBP)</h3>${finTable(s)}
+    <h3>Full financial statements (live)</h3><div class="tv" id="tv-fin"></div>
+    <h3 id="d-news">News &amp; announcements</h3>${newsLinks(s.epic || s.ticker.replace(/\.L$/, ""), s.name, s.ticker)}
+    <p class="notes">A built-in news feed with "why it matters" summaries is the next step.</p>
+    ${notes}
+    <p class="notes" style="margin-top:18px">Scores use ${fmt("years_of_data", m.years_of_data)} years of accounts${m.report_currency && m.report_currency !== "GBP" ? `, reported in ${esc(m.report_currency)} and converted to GBP` : ""}. Live widgets by TradingView.</p>`;
   $("detail-body").querySelector(".lens-pick").onclick = (e) => {
     const b = e.target.closest("[data-dlens]");
     if (!b) return;
     state.detailLens = b.dataset.dlens;
     drawDetail(s);
   };
+  $("detail-body").querySelector(".tabs").onclick = (e) => {
+    const a = e.target.closest("a");
+    if (!a) return;
+    e.preventDefault();
+    $(a.getAttribute("href").slice(1)).scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  loadLiveWidgets(sym);
 }
 
-$("list").addEventListener("click", (e) => { const r = e.target.closest(".row"); if (r) openDetail(r.dataset.t); });
+// ---- live data: TradingView embeddable widgets (free, no key, allowed on any website) ----------
+function tvSymbol(s) { return "LSE:" + (s.epic || s.ticker.replace(/\.L$/, "").replace(/-/g, ".")); }
+const tvTheme = () => (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+
+function tvWidget(id, name, config) {
+  const host = $(id);
+  if (!host) return;
+  host.innerHTML = '<div class="tradingview-widget-container__widget"></div>';
+  host.className += " tradingview-widget-container";
+  const sc = document.createElement("script");
+  sc.src = `https://s3.tradingview.com/external-embedding/embed-widget-${name}.js`;
+  sc.async = true;
+  sc.textContent = JSON.stringify({ colorTheme: tvTheme(), isTransparent: true, locale: "en", ...config });
+  host.appendChild(sc);
+}
+
+// TradingView's free widgets show full LSE financial statements, but not LSE prices or news
+// (the exchange doesn't license those for free embeds) — so prices come from our own quotes job.
+function loadLiveWidgets(sym) {
+  tvWidget("tv-fin", "financials", { symbol: sym, displayMode: "regular", width: "100%", height: 830 });
+}
+
+// ---- intraday quotes (quotes-uk.json, refreshed by GitHub Actions every 15 min) -------------
+async function loadQuotes() {
+  try {
+    const r = await fetch("data/quotes-uk.json", { cache: "no-cache" });
+    if (!r.ok) return;
+    state.quotes = await r.json();
+  } catch (e) { return; }
+  if (state.data) render();
+  const q = $("d-quote");
+  if (q && $("detail").open) {
+    const s = state.data.stocks.find((x) => x.ticker === q.dataset.t);
+    if (s) q.innerHTML = quoteBlock(s);
+  }
+}
+
+function quoteOf(s) { return state.quotes && state.quotes.quotes[s.ticker]; }
+
+function changeChip(pct) {
+  if (pct === null || pct === undefined) return "";
+  const up = pct >= 0;
+  return `<span class="chg ${up ? "up" : "down"}">${up ? "▲" : "▼"} ${(Math.abs(pct) * 100).toFixed(2)}%</span>`;
+}
+
+function quoteBlock(s) {
+  const q = quoteOf(s);
+  const m = s.metrics;
+  if (!q) {
+    return `<div class="price">${m.price ? "£" + m.price.toFixed(2) : "–"}</div>
+      <p class="notes">Last close from the nightly update. Intraday prices appear here during market hours.</p>`;
+  }
+  const t = new Date(q.as_of);
+  const when = t.toLocaleString([], { weekday: "short", hour: "2-digit", minute: "2-digit" });
+  return `<div class="price">£${q.price.toFixed(2)} ${changeChip(q.change_pct)}</div>
+    <div class="quote-meta">
+      <span>Day range <b>£${(q.day_low ?? q.price).toFixed(2)} – £${(q.day_high ?? q.price).toFixed(2)}</b></span>
+      <span>Prev close <b>${q.prev_close ? "£" + q.prev_close.toFixed(2) : "–"}</b></span>
+      <span>Volume <b>${q.volume ? Math.round(q.volume).toLocaleString() : "–"}</b></span>
+    </div>
+    ${spark(q.intraday, q.prev_close)}
+    <p class="notes">As of ${esc(when)} (London) · source Yahoo Finance, ~15 min delayed</p>`;
+}
+
+function newsLinks(epic, name, ticker) {
+  const links = [
+    [`https://www.investegate.co.uk/company/${encodeURIComponent(epic)}`, "Official announcements (RNS)", "Investegate"],
+    [`https://news.google.com/search?q=${encodeURIComponent('"' + name + '"')}&hl=en-GB&gl=GB&ceid=GB:en`, "News coverage", "Google News"],
+    [`https://uk.finance.yahoo.com/quote/${encodeURIComponent(ticker)}/news`, "Market news", "Yahoo Finance"],
+  ];
+  return `<div class="links">${links.map(([u, t, src]) =>
+    `<a href="${u}" target="_blank" rel="noopener"><b>${t}</b><span>${src} ↗</span></a>`).join("")}</div>`;
+}
+
+// ---- our own year-by-year financials -------------------------------------------------------
+function finTable(s) {
+  const h = s.history || {};
+  const rows = [["revenue", "Revenue", "money"], ["net_income", "Underlying net income", "money"],
+    ["free_cash_flow", "Free cash flow", "money"], ["eps", "EPS (£)", "num"],
+    ["op_margin", "Operating margin", "pct"], ["roce", "ROCE", "pct"], ["roe", "ROE", "pct"]]
+    .filter(([k]) => h[k] && Object.values(h[k]).some((v) => v !== null));
+  if (!rows.length) return '<p class="notes">No yearly figures available.</p>';
+  const years = [...new Set(rows.flatMap(([k]) => Object.keys(h[k])))].sort();
+  const cell = (v, kind) => v === null || v === undefined ? "–"
+    : kind === "money" ? money(v) : kind === "pct" ? (v * 100).toFixed(1) + "%" : v.toFixed(2);
+  return `<div class="fin-wrap"><table class="fin"><thead><tr><th></th>${years.map((y) => `<th>${y}</th>`).join("")}</tr></thead>
+    <tbody>${rows.map(([k, label, kind]) => `<tr><th>${label}</th>${years.map((y) => `<td>${cell(h[k][y], kind)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+
+// ---- look up any LSE company, even outside our rankings --------------------------------------
+function openLookup(query) {
+  const code = query.trim().toUpperCase().replace(/\.L$/, "");
+  const sym = "LSE:" + code;
+  $("detail-body").dataset.t = "";
+  $("detail-body").innerHTML = `
+    <div class="d-head"><h2>${esc(code)}</h2>
+      <div class="meta">Lookup · not in Investify's rankings (we score the FTSE 350), so there are no investor
+      scores — but here are its financial statements and news.</div></div>
+    <h3>Financial statements</h3><div class="tv" id="tv-fin"></div>
+    <h3>News &amp; announcements</h3>${newsLinks(code, code, code + ".L")}
+    <p class="notes">Lookups use the LSE ticker (e.g. BOO for boohoo). If the panel above is empty, the code wasn't found.</p>`;
+  tvWidget("tv-fin", "financials", { symbol: sym, displayMode: "regular", width: "100%", height: 830 });
+  if (!$("detail").open) $("detail").showModal();
+}
+
+$("list").addEventListener("click", (e) => {
+  const lk = e.target.closest("[data-lookup]");
+  if (lk) { openLookup(lk.dataset.lookup); return; }
+  const r = e.target.closest(".row");
+  if (r) openDetail(r.dataset.t);
+});
 $("list").addEventListener("keydown", (e) => { if (e.key === "Enter") { const r = e.target.closest(".row"); if (r) openDetail(r.dataset.t); } });
 $("close").onclick = () => $("detail").close();
 $("detail").addEventListener("close", () => { state.detailLens = null; history.replaceState(null, "", "#lens=" + state.lens); });

@@ -43,6 +43,7 @@ jobs:
         run: |
           mkdir -p _site/data
           curl -fsSL "https://x25237489-cpu.github.io/investify/data/uk.json" -o previous-uk.json || echo "no previous data yet"
+          curl -fsSL "https://x25237489-cpu.github.io/investify/data/quotes-uk.json" -o _site/data/quotes-uk.json || echo "no quotes yet"
 
       - name: Build UK rankings
         if: github.event_name != 'push'

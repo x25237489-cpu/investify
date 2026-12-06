@@ -38,12 +38,21 @@ def cagr(first, last, years):
 
 
 def series_cagr(s: pd.Series | None):
-    """Compound annual growth between the first and last non-missing years of a series."""
+    """Compound annual growth of a series.
+
+    With 4+ years, growth runs from the average of the first two years to the average of the
+    last two, so one unusually weak (or strong) year at either end cannot dominate the result.
+    """
     if s is None:
         return None
     s = s.dropna()
     if len(s) < 2:
         return None
+    if len(s) >= 4:
+        start, end = s.iloc[:2].mean(), s.iloc[-2:].mean()
+        mid_start = s.index[0] + (s.index[1] - s.index[0]) / 2
+        mid_end = s.index[-2] + (s.index[-1] - s.index[-2]) / 2
+        return cagr(float(start), float(end), (mid_end - mid_start).days / 365.25)
     span = (s.index[-1] - s.index[0]).days / 365.25
     return cagr(float(s.iloc[0]), float(s.iloc[-1]), span)
 
@@ -240,6 +249,12 @@ def compute_metrics(raw: RawCompany, prices: pd.Series | None, fx: dict[str, flo
     # --- growth & per-share --------------------------------------------------------------------
     v["revenue_cagr"] = series_cagr(rev)
     v["eps_cagr"] = series_cagr(eps)
+    # Earnings can't outgrow sales for long (Lynch). If EPS growth beats revenue growth by more than
+    # 15 points, it's usually recovery from a weak year: cap it for PEG / Lynch purposes.
+    if v["eps_cagr"] is not None and v["revenue_cagr"] is not None and v["eps_cagr"] > v["revenue_cagr"] + 0.15:
+        cm.data_notes.append(f"EPS growth {v['eps_cagr']:.0%}/yr far exceeds sales growth "
+                             f"{v['revenue_cagr']:.0%}/yr: capped at {v['revenue_cagr'] + 0.10:.0%} for growth tests")
+        v["eps_cagr"] = v["revenue_cagr"] + 0.10
     growth_pct = v["eps_cagr"] * 100 if v["eps_cagr"] is not None else None
     v["peg"] = div(v["pe"], growth_pct) if growth_pct and growth_pct > 0 else None
     divs = col("dividends_paid")

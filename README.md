@@ -27,7 +27,10 @@ The rules come from [docs/investor-playbook.md](docs/investor-playbook.md); the 
 | Workflow | When | What |
 |---|---|---|
 | `Rankings + site` | 05:30 UTC Tue–Sat, on demand, and on code pushes | Download → score → publish to Pages. A bad run (e.g. data source blocked) fails and leaves the last good site up |
+| `Intraday quotes` | Every 15 min, Mon–Fri 07:00–16:59 UTC | Price, day change, day range, volume and intraday chart for every stock (~15–30 min behind the market) |
 | `Tests` | Every push | Offline unit tests |
+
+**Searching a company** shows: today's price and intraday chart, past-year chart, scores and checks under all 8 lenses, red flags, ~30 key ratios, a year-by-year financials table, full financial statements (TradingView widget), and links to official RNS announcements and news. Companies outside the FTSE 350 can be looked up by LSE ticker (financials + news links, no scores).
 
 Run it by hand: **Actions → Rankings + site → Run workflow** (optionally limit to the first N stocks).
 

@@ -1,0 +1,57 @@
+name: Intraday quotes
+
+# Every 15 minutes while the London market is open (08:00-16:30 UK time; the cron is in UTC and
+# covers both GMT and BST). Refreshes prices only and republishes the site with the latest rankings.
+on:
+  schedule:
+    - cron: "*/15 7-16 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: pip install -e .
+
+      - name: Fetch the published rankings
+        run: |
+          mkdir -p _site/data
+          curl -fsSL "https://x25237489-cpu.github.io/investify/data/uk.json" -o _site/data/uk.json
+
+      - name: Download quotes
+        run: investify quotes --rankings _site/data/uk.json --out _site/data/quotes-uk.json
+
+      - name: Copy dashboard
+        run: investify site --out _site
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

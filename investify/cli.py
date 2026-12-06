@@ -35,6 +35,10 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("snapshot-universe", help="save the live FTSE 350 list as the fallback")
 
+    q = sub.add_parser("quotes", help="intraday quotes for every stock in a rankings file")
+    q.add_argument("--rankings", type=Path, default=ROOT / "_site" / "data" / "uk.json")
+    q.add_argument("--out", type=Path, default=ROOT / "_site" / "data" / "quotes-uk.json")
+
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -61,6 +65,13 @@ def main(argv: list[str] | None = None) -> int:
         (args.out / ".nojekyll").write_text("")
         print(f"site copied to {args.out}")
         return 0
+
+    if args.cmd == "quotes":
+        from .quotes import quotes_from_rankings
+
+        payload = quotes_from_rankings(args.rankings, args.out)
+        print(f"quotes: {payload['count']} stocks")
+        return 0 if payload["count"] else 1
 
     if args.cmd == "snapshot-universe":
         from . import universe as uni
